@@ -1,59 +1,3 @@
-## Lab 2 — verified Windows results
-
-Final Windows run: Python 3.14.7, 114 tests passed, 48 performance measurements completed.
-Both methods were evaluated on the same fixed pairs; indeterminate results are reported separately.
-
-- [Russian report — Windows](results/lab2_windows_20261120-053448/REPORT_LAB2_RU.md)
-- [Quality results](results/lab2_windows_20261120-053448/evaluation.json)
-- [Performance measurements](results/lab2_windows_20261120-053448/performance/performance.json)
-
-The Windows reproduction requested in the earlier instructions is now complete.
-The Linux results remain a separate reference experiment.
-
----
-
-# Python Core — лабораторные работы 1 и 2
-
-Автор: Камате Эммануэль. Группа: M80-103CB-26.
-
-## Лабораторная 2: этап Б — качество и измерения
-
-Корпус зафиксирован коммитом `dee17ba`: 44 работы, 60 пар, 20 непересекающихся семейств.
-Добавлены отдельные команды настройки и оценки token/AST, обработка неопределённости,
-профилирование, ограниченный кеш точных исходников и сравнение производительности до/после.
-Основная траектория — Python Core. Высокий score не доказывает нарушение.
-
-- [Инструкция запуска этапа Б (FR)](STAGE_B_RUN_FR.md)
-- [Отчёт измеренного запуска Linux (RU)](results/lab2_reference_linux/REPORT_LAB2_RU.md)
-- [Корпус и происхождение (FR)](CORPUS_QUALITY_FR.md)
-- [AST и ограничения (FR)](AST_METHOD_FR.md)
-- [Top-k (FR)](RANKING_FR.md)
-- [Исторический этап А](LAB2_STAGE_A.md)
-- [Использование ИИ](AI_USAGE.md)
-
-Windows, из корня проекта:
-
-```powershell
-# RU: Запускаем проверку, настройку, оценку и измерения.
-# EN: Run validation, tuning, evaluation, and measurements.
-powershell -ExecutionPolicy Bypass -File .\run_lab2_stage_b.ps1
-```
-
-Результаты каждого Windows-запуска помещаются в `results/lab2_windows_<timestamp>/`.
-Локальный отчёт создаётся из этих результатов. Референсный отчёт Linux не является
-подтверждением измерений на Windows. Политика порогов привязана к хешам исходников,
-корпуса и версии Python; нельзя использовать политику другой среды без повторной настройки.
-Конечный тег `lab-2` создаётся после локальных проверок и проверки состава коммита.
-
-Метрики условны на определённых результатах: доля null показана отдельно.
-Нагрузочный сценарий — индекс и пять полных запросов (5(N−1) сравнений), а не полный
-перебор всех пар. Синтетические измерения нельзя обобщать на реальные работы.
-
-REPORT_RU.pdf, REPORT_RU.md, VERIFICATION.txt и MEASUREMENTS.json — артефакты ЛР 1.
-Ниже сохранена её историческая документация; не повторяйте создание тега lab-1.
-
----
-
 # Лабораторная работа 1: приём работ и расширяемые анализаторы
 
 Автор: Эммануэль Камате. Группа: M80-103CB-26.
@@ -145,3 +89,9 @@ git show --stat lab-1
 Подробности среды и команды: VERIFICATION.txt. Общий набор тестов, ошибки входа, контракты, границы evidence, сохранение данных, закрытие ресурсов и CLI проверяются автоматически. Число тестов не заменяет проверку требований.
 
 Повторить измерение: `.\\.venv\\Scripts\\python.exe benchmark.py`. Время зависит от машины; фиксированные пороги не заданы.
+
+## Лабораторная работа 3 — этап Б
+
+SQLite-репозиторий и команды `submit`, `analyze`, `status`, `report` описаны в [LAB3_STAGE_B_FR.md](LAB3_STAGE_B_FR.md). Не добавляйте демонстрационную базу SQLite в Git.
+
+Этап А (конкурентный исполнитель и измерения) описан в [REPORT_LAB3_STAGE_A_RU.md](REPORT_LAB3_STAGE_A_RU.md).

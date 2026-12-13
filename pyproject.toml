@@ -18,6 +18,7 @@ requires-python = ">=3.12"
 [project.scripts]
 school-lab = "school_lab.cli:main"
 school-lab-analyze = "school_lab.analyze_cli:main"
+school-lab-jobs = "school_lab.jobs_persistent_cli:main"
 
 # RU: Ищем пакеты в каталоге src.
 # EN: Discover packages in the src directory.
