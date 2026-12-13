@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "settings": {
+    "jobs": 20,
+    "workers": 3,
+    "repeats": 3,
+    "cpu_iterations": 30,
+    "delay_seconds": 0.04,
+    "controlled_errors_per_run": 2
+  },
+  "environment": {
+    "python": "3.14.7 (tags/v3.14.7:823f032, Aug  5 2026, 10:51:32) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "cpu_count": 4,
+    "process_start_method": "spawn"
+  },
+  "source_sha256": {
+    "execution_benchmark.py": "c429538d42925db9689379587a668a8e39dd1297fd08961f7c25a4f5e5991d50",
+    "ast_features.py": "ea2e968e43e3302e6e43db39bd4f49a2f9fd4c496004c6adaa07901a0cd1a5a6",
+    "ast_scopes.py": "67a883f015f234321c1832805040b2d4b2ca3e3b0705602d9a17bf8ea294bf9f"
+  },
+  "workloads": {
+    "io": {
+      "runs": [
+        {
+          "mode": "sequential",
+          "wall_seconds": 0.8117458999986411,
+          "completed": 20,
+          "succeeded": 18,
+          "errors": 2,
+          "throughput_completed_per_second": 24.63825194563161,
+          "throughput_successful_per_second": 22.17442675106845,
+          "result_checksum": "a6b51440013890bf48ee0c091e3da11e5896ed0765d7018d232f445ffda1d040",
+          "repeat": 1
+        },
+        {
+          "mode": "threads",
+          "wall_seconds": 0.2913537999993423,
+          "completed": 20,
+          "succeeded": 18,
+          "errors": 2,
+          "throughput_completed_per_second": 68.6450631501808,
+          "throughput_successful_per_second": 61.78055683516272,
+          "result_checksum": "a6b51440013890bf48ee0c091e3da11e5896ed0765d7018d232f445ffda1d040",
+          "repeat": 1
+        },
+        {
+          "mode": "threads",
+          "wall_seconds": 0.2908688000024995,
+          "completed": 20,
+          "succeeded": 18,
+          "errors": 2,
+          "throughput_completed_per_second": 68.7595231933715,
+          "throughput_successful_per_second": 61.883570874034355,
+          "result_checksum": "a6b51440013890bf48ee0c091e3da11e5896ed0765d7018d232f445ffda1d040",
+          "repeat": 2
+        },
+        {
+          "mode": "sequential",
+          "wall_seconds": 0.8126529000001028,
+          "completed": 20,
+          "succeeded": 18,
+          "errors": 2,
+          "throughput_completed_per_second": 24.610753250246777,
+          "throughput_successful_per_second": 22.1496779252221,
+          "result_checksum": "a6b51440013890bf48ee0c091e3da11e5896ed0765d7018d232f445ffda1d040",
+          "repeat": 2
+        },
+        {
+          "mode": "sequential",
+          "wall_seconds": 0.8104507999960333,
+          "completed": 20,
+          "succeeded": 18,
+          "errors": 2,
+          "throughput_completed_per_second": 24.677623860816585,
+          "throughput_successful_per_second": 22.209861474734925,
+          "result_checksum": "a6b51440013890bf48ee0c091e3da11e5896ed0765d7018d232f445ffda1d040",
+          "repeat": 3
+        },
+        {
+          "mode": "threads",
+          "wall_seconds": 0.3006131000001915,
+          "completed": 20,
+          "succeeded": 18,
+          "errors": 2,
+          "throughput_completed_per_second": 66.53070009253508,
+          "throughput_successful_per_second": 59.87763008328158,
+          "result_checksum": "a6b51440013890bf48ee0c091e3da11e5896ed0765d7018d232f445ffda1d040",
+          "repeat": 3
+        }
+      ],
+      "median_wall_seconds": {
+        "sequential": 0.8117458999986411,
+        "threads": 0.2913537999993423
+      },
+      "speedup": 2.7861174283653534,
+      "same_results": true
+    },
+    "cpu": {
+      "runs": [
+        {
+          "mode": "sequential",
+          "wall_seconds": 1.543060299998615,
+          "completed": 20,
+          "succeeded": 18,
+          "errors": 2,
+          "throughput_completed_per_second": 12.961256277553089,
+          "throughput_successful_per_second": 11.66513064979778,
+          "result_checksum": "87fcc14fa9d510a868e54bb27fa43b362d8c27182b9fbd1582d6f7ab74b7c638",
+          "repeat": 1
+        },
+        {
+          "mode": "processes",
+          "wall_seconds": 1.241688800000702,
+          "completed": 20,
+          "succeeded": 18,
+          "errors": 2,
+          "throughput_completed_per_second": 16.10709543324277,
+          "throughput_successful_per_second": 14.496385889918491,
+          "result_checksum": "87fcc14fa9d510a868e54bb27fa43b362d8c27182b9fbd1582d6f7ab74b7c638",
+          "repeat": 1
+        },
+        {
+          "mode": "processes",
+          "wall_seconds": 1.3225172000020393,
+          "completed": 20,
+          "succeeded": 18,
+          "errors": 2,
+          "throughput_completed_per_second": 15.122676665353888,
+          "throughput_successful_per_second": 13.610408998818498,
+          "result_checksum": "87fcc14fa9d510a868e54bb27fa43b362d8c27182b9fbd1582d6f7ab74b7c638",
+          "repeat": 2
+        },
+        {
+          "mode": "sequential",
+          "wall_seconds": 1.5339439000017592,
+          "completed": 20,
+          "succeeded": 18,
+          "errors": 2,
+          "throughput_completed_per_second": 13.03828647186971,
+          "throughput_successful_per_second": 11.734457824682739,
+          "result_checksum": "87fcc14fa9d510a868e54bb27fa43b362d8c27182b9fbd1582d6f7ab74b7c638",
+          "repeat": 2
+        },
+        {
+          "mode": "sequential",
+          "wall_seconds": 1.5721914999958244,
+          "completed": 20,
+          "succeeded": 18,
+          "errors": 2,
+          "throughput_completed_per_second": 12.72109663489029,
+          "throughput_successful_per_second": 11.448986971401261,
+          "result_checksum": "87fcc14fa9d510a868e54bb27fa43b362d8c27182b9fbd1582d6f7ab74b7c638",
+          "repeat": 3
+        },
+        {
+          "mode": "processes",
+          "wall_seconds": 1.2699476000052528,
+          "completed": 20,
+          "succeeded": 18,
+          "errors": 2,
+          "throughput_completed_per_second": 15.74868128410753,
+          "throughput_successful_per_second": 14.173813155696777,
+          "result_checksum": "87fcc14fa9d510a868e54bb27fa43b362d8c27182b9fbd1582d6f7ab74b7c638",
+          "repeat": 3
+        }
+      ],
+      "median_wall_seconds": {
+        "sequential": 1.543060299998615,
+        "processes": 1.2699476000052528
+      },
+      "speedup": 1.2150582433418768,
+      "same_results": true
+    }
+  }
+}
