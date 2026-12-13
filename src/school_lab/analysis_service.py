@@ -29,6 +29,26 @@ ANALYZER_FACTORIES: dict[str, Callable[[], Analyzer]] = {
 }
 
 
+def register_analyzer(analyzer_id: str, factory: Callable[[], Analyzer]) -> None:
+    """RU: Регистрируем совместимый анализатор через его фабрику.
+    EN: Register a compatible analyzer through its factory.
+    """
+    if not isinstance(analyzer_id, str) or not analyzer_id.strip():
+        raise ValueError("analyzer_id must be non-empty")
+    if analyzer_id in ANALYZER_FACTORIES:
+        raise ValueError(f"analyzer already registered: {analyzer_id}")
+    if not callable(factory):
+        raise TypeError("factory must be callable")
+    candidate = factory()
+    if not callable(getattr(candidate, "analyze", None)):
+        raise TypeError("plugin must implement analyze(submission, context)")
+    if getattr(candidate, "analyzer_id", analyzer_id) != analyzer_id:
+        raise ValueError("plugin analyzer_id does not match registration key")
+    if not isinstance(getattr(candidate, "analyzer_version", None), str):
+        raise ValueError("plugin must expose analyzer_version")
+    ANALYZER_FACTORIES[analyzer_id] = factory
+
+
 # RU: Запускаем анализатор и проверяем его результат.
 # EN: Run the analyzer and validate its result.
 def analyze_submission(

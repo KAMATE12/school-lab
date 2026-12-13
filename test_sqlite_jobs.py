@@ -78,17 +78,69 @@ class SQLiteJobsTests(unittest.TestCase):
             self.assertEqual(repo.get_job(job.job_id).status, JobStatus.RUNNING)
             self.assertIsNone(repo.get_report(job.job_id))
 
+    def test_crash_after_canonical_save_retry_returns_one_report(self):
+        # RU: Имитируем потерю подтверждения после commit результата.
+        # EN: Simulate a lost acknowledgement after the result commit.
+        with SQLiteJobRepository(self.path) as repo:
+            job, _ = self.new_job(repo, "after-save-key")
+            repo.mark_running(job.job_id)
+            repo.start_attempt(job.job_id, 1, "corr-after-save", "1.0.0")
+            report = analyze_submission(self.submission, self.context, "length")
+            repo.save_success(job.job_id, report, 1, 4.25)
+            replay, duplicate = self.new_job(repo, "after-save-key")
+            self.assertTrue(duplicate)
+            self.assertEqual(replay.job_id, job.job_id)
+            self.assertEqual(repo.get_report(job.job_id), report)
+            self.assertEqual(repo.attempts_for_job(job.job_id)[0]["status"], "succeeded")
+            self.assertEqual(repo.attempts_for_job(job.job_id)[0]["duration_ms"], 4.25)
+            count = repo._db.execute("SELECT COUNT(*) FROM reports WHERE job_id=?", (job.job_id,)).fetchone()[0]
+            self.assertEqual(count, 1)
+
     def test_restart_marks_interrupted_attempt_failed_and_retry_increments(self):
         with SQLiteJobRepository(self.path) as repo:
             job, _ = self.new_job(repo)
             repo.mark_running(job.job_id)
+            repo.start_attempt(job.job_id, 1, "corr-crash", "1.0.0")
         with SQLiteJobRepository(self.path) as reopened:
             self.assertEqual(reopened.recover_interrupted(), 1)
             self.assertEqual(reopened.get_job(job.job_id).status, JobStatus.FAILED)
             self.assertEqual(reopened.error_code(job.job_id), "interrupted_on_restart")
+            self.assertEqual(reopened.attempts_for_job(job.job_id)[0]["status"], "failed")
             retry, duplicate = self.new_job(reopened, "retry-key")
             self.assertFalse(duplicate)
             self.assertEqual(retry.attempt_no, 2)
+
+    def test_teacher_decisions_are_separate_rationale_checked_and_historical(self):
+        with SQLiteJobRepository(self.path) as repo:
+            job, _ = self.new_job(repo)
+            repo.mark_running(job.job_id)
+            report = analyze_submission(self.submission, self.context, "length")
+            repo.start_attempt(job.job_id, 1, "corr-review", "1.0.0")
+            repo.finish_attempt(job.job_id, 1, "succeeded", 2.5)
+            repo.save_success(job.job_id, report)
+            self.assertEqual(repo.decisions_for_report(report.report_id), ())
+            with self.assertRaises(ValueError):
+                repo.record_teacher_decision(report.report_id, "teacher-1", "policy_violation", " ")
+            first = repo.record_teacher_decision(report.report_id, "teacher-1", "needs_clarification", "Please explain line 1.")
+            second = repo.record_teacher_decision(report.report_id, "teacher-2", "policy_violation", "Evidence was reviewed.")
+            self.assertNotEqual(first.decision_id, second.decision_id)
+            self.assertEqual(len(repo.decisions_for_report(report.report_id)), 2)
+            summary = repo.diagnostic_summary()
+            self.assertEqual(summary["jobs_by_status"]["succeeded"], 1)
+            self.assertEqual(summary["retry_count"], 0)
+
+    def test_student_can_read_only_their_own_report(self):
+        with SQLiteJobRepository(self.path) as repo:
+            job, _ = self.new_job(repo)
+            repo.mark_running(job.job_id)
+            report = analyze_submission(self.submission, self.context, "length")
+            repo.save_success(job.job_id, report)
+            visible, decisions = repo.get_student_report(job.job_id, "student-001")
+            self.assertEqual(visible, report)
+            self.assertEqual(decisions, ())
+            with self.assertRaises(SubmissionError) as caught:
+                repo.get_student_report(job.job_id, "different-student")
+            self.assertEqual(caught.exception.code, "forbidden")
 
     def test_duplicate_submission_is_noop_and_changed_version_conflicts(self):
         with SQLiteJobRepository(self.path) as repo:

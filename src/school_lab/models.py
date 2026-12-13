@@ -82,3 +82,15 @@ class AnalysisReport:
     findings: tuple[Finding, ...]
     created_at: str
     review_required: bool
+
+
+# RU: Храним отдельное решение преподавателя, не смешивая его с отчётом.
+# EN: Store a teacher decision separately from the analyzer report.
+@dataclass(frozen=True)
+class TeacherDecision:
+    decision_id: str
+    report_id: str
+    teacher_id: str
+    outcome: Literal["no_issue", "needs_clarification", "policy_violation"]
+    rationale: str
+    created_at: str

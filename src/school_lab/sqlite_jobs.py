@@ -6,10 +6,11 @@ import sqlite3
 from dataclasses import asdict, replace
 from datetime import datetime
 from pathlib import Path
+from uuid import uuid4
 
 from school_lab.errors import SubmissionError
 from school_lab.jobs import AnalysisJob, JobStatus, transition_job, utc_now
-from school_lab.models import AIDeclaration, AnalysisReport, Evidence, Finding, Submission
+from school_lab.models import AIDeclaration, AnalysisReport, Evidence, Finding, Submission, TeacherDecision
 from school_lab.serialization import canonical_json, submission_hash
 
 
@@ -84,6 +85,26 @@ class SQLiteJobRepository:
                 report_id TEXT PRIMARY KEY,
                 job_id TEXT NOT NULL UNIQUE REFERENCES jobs(job_id),
                 payload_json TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS job_attempts (
+                job_id TEXT NOT NULL REFERENCES jobs(job_id),
+                attempt_no INTEGER NOT NULL CHECK (attempt_no >= 1),
+                correlation_id TEXT NOT NULL,
+                analyzer_version TEXT NOT NULL,
+                status TEXT NOT NULL,
+                started_at TEXT NOT NULL,
+                finished_at TEXT,
+                duration_ms REAL,
+                error_code TEXT,
+                PRIMARY KEY (job_id, attempt_no)
+            );
+            CREATE TABLE IF NOT EXISTS teacher_decisions (
+                decision_id TEXT PRIMARY KEY,
+                report_id TEXT NOT NULL REFERENCES reports(report_id),
+                teacher_id TEXT NOT NULL,
+                outcome TEXT NOT NULL CHECK (outcome IN ('no_issue', 'needs_clarification', 'policy_violation')),
+                rationale TEXT NOT NULL,
+                created_at TEXT NOT NULL
             );
             """
         )
@@ -177,7 +198,9 @@ class SQLiteJobRepository:
             self._write_job(updated)
         return updated
 
-    def save_success(self, job_id: str, report: AnalysisReport) -> AnalysisJob:
+    def save_success(self, job_id: str, report: AnalysisReport,
+                     attempt_no: int | None = None,
+                     duration_ms: float | None = None) -> AnalysisJob:
         """RU: Записываем отчёт и succeeded одной транзакцией.
         EN: Store the report and succeeded status in one transaction.
         """
@@ -196,6 +219,16 @@ class SQLiteJobRepository:
                 "INSERT INTO reports (report_id, job_id, payload_json) VALUES (?, ?, ?)",
                 (report.report_id, job_id, _report_json(report)),
             )
+            # RU: Сохраняем успешную попытку вместе с каноническим отчётом.
+            # EN: Commit the successful attempt with the canonical report.
+            if attempt_no is not None:
+                cursor = self._db.execute(
+                    "UPDATE job_attempts SET status='succeeded', finished_at=?, duration_ms=?, error_code=NULL "
+                    "WHERE job_id=? AND attempt_no=? AND status='running'",
+                    (utc_now().isoformat(), duration_ms, job_id, attempt_no),
+                )
+                if cursor.rowcount != 1:
+                    raise ValueError("attempt is missing or already finished")
             updated = transition_job(job, JobStatus.SUCCEEDED)
             self._write_job(updated)
         return updated
@@ -216,6 +249,19 @@ class SQLiteJobRepository:
             "SELECT payload_json FROM reports WHERE job_id=?", (job_id,)
         ).fetchone()
         return _report_from_json(row["payload_json"]) if row else None
+
+    def get_student_report(self, job_id: str, student_id: str):
+        """Return a report only when the supplied student id owns its submission."""
+        job = self.get_job(job_id)
+        if job is None:
+            raise SubmissionError("not_found", "job_id", "Job not found")
+        submission = self.get_submission(job.submission_id)
+        if submission is None or submission.student_id != student_id:
+            raise SubmissionError("forbidden", "student_id", "This report belongs to another student")
+        report = self.get_report(job_id)
+        if report is None:
+            raise SubmissionError("not_found", "report", "Report not found for this job")
+        return report, self.decisions_for_report(report.report_id)
 
     def reports_for_submission(self, submission_id: str) -> tuple[AnalysisReport, ...]:
         rows = self._db.execute(
@@ -239,12 +285,93 @@ class SQLiteJobRepository:
                 updated = replace(job, status=JobStatus.FAILED, updated_at=now,
                                   finished_at=now)
                 self._write_job(updated, "interrupted_on_restart")
+                self._db.execute(
+                    "UPDATE job_attempts SET status='failed', finished_at=?, error_code='interrupted_on_restart' "
+                    "WHERE job_id=? AND status='running'",
+                    (now.isoformat(), job.job_id),
+                )
                 count += 1
         return count
 
     def error_code(self, job_id: str) -> str | None:
         row = self._db.execute("SELECT error_code FROM jobs WHERE job_id=?", (job_id,)).fetchone()
         return row["error_code"] if row else None
+
+    def start_attempt(self, job_id: str, attempt_no: int, correlation_id: str,
+                      analyzer_version: str) -> None:
+        if type(attempt_no) is not int or attempt_no < 1 or not correlation_id or not analyzer_version:
+            raise ValueError("invalid attempt metadata")
+        with self._db:
+            self._db.execute(
+                "INSERT INTO job_attempts (job_id, attempt_no, correlation_id, analyzer_version, status, started_at) "
+                "VALUES (?, ?, ?, ?, 'running', ?)",
+                (job_id, attempt_no, correlation_id, analyzer_version, utc_now().isoformat()),
+            )
+
+    def finish_attempt(self, job_id: str, attempt_no: int, status: str,
+                       duration_ms: float, error_code: str | None = None) -> None:
+        if status not in {"succeeded", "failed", "timed_out", "cancelled"}:
+            raise ValueError("invalid attempt status")
+        if duration_ms < 0:
+            raise ValueError("duration_ms must not be negative")
+        with self._db:
+            cursor = self._db.execute(
+                "UPDATE job_attempts SET status=?, finished_at=?, duration_ms=?, error_code=? "
+                "WHERE job_id=? AND attempt_no=? AND status='running'",
+                (status, utc_now().isoformat(), duration_ms, error_code, job_id, attempt_no),
+            )
+            if cursor.rowcount != 1:
+                raise ValueError("attempt is missing or already finished")
+
+    def attempts_for_job(self, job_id: str) -> tuple[dict[str, object], ...]:
+        rows = self._db.execute(
+            "SELECT * FROM job_attempts WHERE job_id=? ORDER BY attempt_no", (job_id,)
+        ).fetchall()
+        return tuple(dict(row) for row in rows)
+
+    def record_teacher_decision(self, report_id: str, teacher_id: str, outcome: str,
+                                rationale: str) -> TeacherDecision:
+        allowed = {"no_issue", "needs_clarification", "policy_violation"}
+        if not isinstance(teacher_id, str) or not teacher_id.strip():
+            raise ValueError("teacher_id must be non-empty")
+        if outcome not in allowed:
+            raise ValueError("unsupported decision outcome")
+        if not isinstance(rationale, str):
+            raise ValueError("rationale must be a string")
+        if outcome == "policy_violation" and not rationale.strip():
+            raise ValueError("policy_violation requires a non-empty rationale")
+        decision = TeacherDecision(
+            decision_id=str(uuid4()), report_id=report_id, teacher_id=teacher_id,
+            outcome=outcome, rationale=rationale, created_at=utc_now().isoformat(),
+        )
+        with self._db:
+            self._db.execute(
+                "INSERT INTO teacher_decisions VALUES (?, ?, ?, ?, ?, ?)",
+                (decision.decision_id, decision.report_id, decision.teacher_id,
+                 decision.outcome, decision.rationale, decision.created_at),
+            )
+        return decision
+
+    def decisions_for_report(self, report_id: str) -> tuple[TeacherDecision, ...]:
+        rows = self._db.execute(
+            "SELECT * FROM teacher_decisions WHERE report_id=? ORDER BY created_at, decision_id",
+            (report_id,),
+        ).fetchall()
+        return tuple(TeacherDecision(**dict(row)) for row in rows)
+
+    def diagnostic_summary(self) -> dict[str, object]:
+        rows = self._db.execute("SELECT status, COUNT(*) AS total FROM jobs GROUP BY status").fetchall()
+        counts = {status.value: 0 for status in JobStatus}
+        counts.update({row["status"]: row["total"] for row in rows})
+        duration = self._db.execute(
+            "SELECT COALESCE(SUM(duration_ms), 0) AS total FROM job_attempts"
+        ).fetchone()["total"]
+        retry_count = self._db.execute(
+            "SELECT COALESCE(SUM(n - 1), 0) AS total FROM "
+            "(SELECT COUNT(*) AS n FROM job_attempts GROUP BY job_id)"
+        ).fetchone()["total"]
+        return {"jobs_by_status": counts, "attempt_duration_ms": round(duration, 3),
+                "retry_count": retry_count}
 
     def _write_job(self, job: AnalysisJob, error_code: str | None = None) -> None:
         self._db.execute(
