@@ -154,3 +154,8 @@ SQLite, команды `submit`, `analyze`, `status` и `report`: см. [LAB3_ST
 ## Ð›Ð°Ð±Ð¾Ñ€Ð°Ñ‚Ð¾Ñ€Ð½Ð°Ñ Ñ€Ð°Ð±Ð¾Ñ‚Ð° 4
 
 Ð˜Ð½ÑÑ‚Ñ€ÑƒÐºÑ†Ð¸Ñ Ð¿Ð¾ Ð¿Ð¾Ð²Ñ‚Ð¾Ñ€Ð°Ð¼, Ð²Ð¾ÑÑÑ‚Ð°Ð½Ð¾Ð²Ð»ÐµÐ½Ð¸ÑŽ, SQLite, Ñ€ÐµÑˆÐµÐ½Ð¸ÑÐ¼ Ð¿Ñ€ÐµÐ¿Ð¾Ð´Ð°Ð²Ð°Ñ‚ÐµÐ»Ñ Ð¸ Ð¿Ñ€Ð¾Ð²ÐµÑ€ÐºÐµ Ñ€ÐµÐ»Ð¸Ð·Ð°: [LAB4_RUNBOOK_FR.md](LAB4_RUNBOOK_FR.md).
+
+
+## Russian documentation
+
+See [README_RU.md](README_RU.md) for the Russian-language project documentation.
