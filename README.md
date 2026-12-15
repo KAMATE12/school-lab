@@ -12,7 +12,7 @@ The Linux results remain a separate reference experiment.
 
 ---
 
-# Python Core — лабораторные работы 1 и 2
+# Python Core — лабораторные работы 1–4
 
 Автор: Камате Эммануэль. Группа: M80-103CB-26.
 
@@ -148,12 +148,11 @@ git show --stat lab-1
 
 ## Лабораторная работа 3 — этап Б
 
-SQLite, команды `submit`, `analyze`, `status` и `report`: см. [LAB3_STAGE_B_FR.md](LAB3_STAGE_B_FR.md).
+SQLite, команды `submit`, `analyze`, `status` и `report`: [LAB3_STAGE_B_RU.md](LAB3_STAGE_B_RU.md).
 
+## Лабораторная работа 4
 
-## Ð›Ð°Ð±Ð¾Ñ€Ð°Ñ‚Ð¾Ñ€Ð½Ð°Ñ Ñ€Ð°Ð±Ð¾Ñ‚Ð° 4
-
-Ð˜Ð½ÑÑ‚Ñ€ÑƒÐºÑ†Ð¸Ñ Ð¿Ð¾ Ð¿Ð¾Ð²Ñ‚Ð¾Ñ€Ð°Ð¼, Ð²Ð¾ÑÑÑ‚Ð°Ð½Ð¾Ð²Ð»ÐµÐ½Ð¸ÑŽ, SQLite, Ñ€ÐµÑˆÐµÐ½Ð¸ÑÐ¼ Ð¿Ñ€ÐµÐ¿Ð¾Ð´Ð°Ð²Ð°Ñ‚ÐµÐ»Ñ Ð¸ Ð¿Ñ€Ð¾Ð²ÐµÑ€ÐºÐµ Ñ€ÐµÐ»Ð¸Ð·Ð°: [LAB4_RUNBOOK_FR.md](LAB4_RUNBOOK_FR.md).
+Руководство по повторам, восстановлению, SQLite, решениям преподавателя и проверке релиза: [LAB4_RUNBOOK_RU.md](LAB4_RUNBOOK_RU.md).
 
 
 ## Russian documentation
