@@ -1,13 +1,11 @@
-## Verification update — 2026-11-20
+## Обновление о проверке — 20.11.2026
 
-The student completed the stage B runner on Windows/Python 3.14.7:
-114 tests passed and all 48 performance measurements completed.
-The generated report and machine-readable results were reviewed with ChatGPT.
-Earlier statements about pending Windows execution describe the previous state.
-Detailed independent study of stage B remains planned in a separate discussion.
+Этап Б проверен на Windows с Python 3.14.7: пройдены 114 тестов и выполнены 48 измерений производительности.
+Отчёт и результаты в машиночитаемом формате проверены с помощью ChatGPT.
+Ранее приведённые сведения о незавершённом запуске Windows относились к предыдущему состоянию проекта.
+Подробный самостоятельный разбор этапа Б запланирован в отдельном обсуждении.
 
 ---
-
 # Использование ИИ — лабораторная 2, этапы А и Б
 
 Автор: Камате Эммануэль. Группа: M80-103CB-26.
